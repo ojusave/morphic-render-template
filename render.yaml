@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+#
+# Morphic on Render — one-click template (Exa search variant)
+# Repo: https://github.com/ojusave/morphic-render-template
+# Upstream: https://github.com/miurla/morphic
+# Image: https://github.com/miurla/morphic/pkgs/container/morphic
+#
+# Pattern: image-wrapper (official GHCR image) + Render Postgres.
+# Search: Exa neural search (SEARCH_API=exa) — no self-hosted SearXNG stack.
+# Migrations run automatically via the upstream image entrypoint on boot.
+#
+# At Apply time set at least one AI provider key (OPENAI_API_KEY, etc.) and EXA_API_KEY.
+
+previews:
+  generation: off
+
+projects:
+  - name: morphic-render-template
+    environments:
+      - name: production
+        services:
+          - type: web
+            name: morphic
+            runtime: image
+            plan: standard
+            region: oregon
+            image:
+              # Upstream publishes :latest on GHCR (no semver tags as of v1.5.0).
+              url: ghcr.io/miurla/morphic:latest
+            healthCheckPath: /
+            envVars:
+              - key: NODE_ENV
+                value: production
+              - key: ENABLE_AUTH
+                value: "false"
+              - key: ANONYMOUS_USER_ID
+                value: anonymous-user
+              - key: SEARCH_API
+                value: exa
+              - key: DATABASE_URL
+                fromDatabase:
+                  name: morphic-db
+                  property: connectionString
+              - key: DATABASE_RESTRICTED_URL
+                fromDatabase:
+                  name: morphic-db
+                  property: connectionString
+              - key: EXA_API_KEY
+                sync: false
+              - key: OPENAI_API_KEY
+                sync: false
+              - key: ANTHROPIC_API_KEY
+                sync: false
+              - key: GOOGLE_GENERATIVE_AI_API_KEY
+                sync: false
+
+        databases:
+          - name: morphic-db
+            plan: basic-256mb
+            region: oregon
+            databaseName: morphic
+            postgresMajorVersion: "17"
+            ipAllowList: []
